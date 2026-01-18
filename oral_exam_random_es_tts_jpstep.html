@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>口頭試験② ランダム発問（日本語訳付き）</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+    }
+    button {
+      font-size: 1.1rem;
+      padding: 14px 22px;
+      border: none;
+      border-radius: 12px;
+      background: #007aff;
+      color: white;
+      width: 100%;
+      max-width: 360px;
+      margin: 8px auto;
+      display: block;
+    }
+    #question, #jp {
+      margin-top: 20px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      background: white;
+      padding: 18px;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    #jp {
+      font-size: 1.05rem;
+      font-weight: normal;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<h1>口頭試験② ランダム発問</h1>
+
+<button onclick="nextQuestion()">質問を出す 🔊</button>
+<button onclick="showJP()" id="jpBtn" style="display:none;">日本語訳を見る</button>
+<button onclick="nextQuestion()" id="nextBtn" style="display:none;">次の質問へ ▶</button>
+
+<div id="question"></div>
+<div id="jp"></div>
+
+<script>
+let questions = [
+  ["¿Qué está haciendo él?", "彼は何をしていますか。"],
+  ["¿Qué está haciendo ella?", "彼女は何をしていますか。"],
+  ["¿Qué están haciendo ellas?", "彼女たちは何をしていますか。"],
+  ["¿A qué hora desayunas?", "あなたは何時に朝食を食べますか。"],
+  ["¿A qué hora comes?", "あなたは何時に昼食を食べますか。"],
+  ["¿A qué hora meriendas?", "あなたは何時におやつを食べますか。"],
+  ["¿A qué hora cenas?", "あなたは何時に夕食を食べますか。"],
+  ["¿Qué lleva puesto él?", "彼は何を着ていますか。"],
+  ["¿Dónde puedo comprar zanahorias?", "にんじんはどこで買えますか。"],
+  ["¿Dónde puedo comprar merluza?", "メルルーサはどこで買えますか。"],
+  ["¿Dónde puedo comprar gambas?", "エビはどこで買えますか。"],
+  ["¿De qué es esto?", "これは何でできていますか。"],
+  ["¿Cómo está él?", "彼の体調はどうですか。"],
+  ["¿Cómo se encuentra ella?", "彼女の体調はどうですか。"],
+  ["¿Qué le duele?", "彼／彼女はどこが痛いですか。"],
+  ["¿Qué les duele?", "彼らはどこが痛いですか。"],
+  ["Estoy muy cansada. Tengo hambre. Me duele la garganta. ¿Qué puedo hacer?",
+   "とても疲れています。お腹が空いています。喉が痛いです。どうすればいいですか。"],
+  ["¿Qué hiciste anteayer?", "一昨日、何をしましたか。"],
+  ["¿Qué hiciste ayer?", "昨日、何をしましたか。"],
+  ["¿Qué hiciste la semana pasada?", "先週、何をしましたか。"],
+  ["¿Cuándo y dónde naciste?", "いつ、どこで生まれましたか。"],
+  ["¿Cuándo y dónde conociste a tu mejor amigo?", "いつ、どこで親友と出会いましたか。"],
+  ["¿Qué desayunas generalmente?", "普段、朝食に何を食べますか。"],
+  ["¿Cómo eras de pequeño?", "子どもの頃、どんな子でしたか。"],
+  ["¿A qué hora te levantabas de niño?", "子どもの頃、何時に起きていましたか。"],
+  ["¿Qué tiempo hizo ayer?", "昨日の天気はどうでしたか。"],
+  ["¿Qué tiempo hizo anteayer?", "一昨日の天気はどうでしたか。"],
+  ["¿Qué tiempo hizo hace dos días?", "二日前の天気はどうでしたか。"],
+  ["¿Qué tiempo hizo el domingo pasado?", "先週の日曜日の天気はどうでしたか。"],
+  ["¿A qué hora llegaste a tu casa ayer?", "昨日、何時に家に帰りましたか。"],
+  ["¿A qué hora llegaste a tu casa anteayer?", "一昨日、何時に家に帰りましたか。"],
+  ["¿A qué hora llegaste a tu casa el domingo pasado?", "先週の日曜日、何時に家に帰りましたか。"],
+  ["¿A qué hora te acostaste ayer?", "昨日、何時に寝ましたか。"],
+  ["¿A qué hora te acostaste anteayer?", "一昨日、何時に寝ましたか。"],
+  ["¿A qué hora te acostaste el domingo pasado?", "先週の日曜日、何時に寝ましたか。"],
+  ["¿A qué hora te bañaste ayer?", "昨日、何時にお風呂に入りましたか。"],
+  ["¿A qué hora te bañaste anteayer?", "一昨日、何時にお風呂に入りましたか。"],
+  ["¿A qué hora te bañaste el domingo pasado?", "先週の日曜日、何時にお風呂に入りましたか。"],
+  ["Para ir a una boda, ¿qué te vas a poner?", "結婚式に行くとしたら、何を着ますか。"],
+  ["Cuando tenías 15 años, ¿cómo ibas al instituto?", "15歳のとき、どのように学校へ通っていましたか。"],
+  ["¿Cuándo empezaste a estudiar inglés?", "いつ英語の勉強を始めましたか。"]
+];
+
+let current = null;
+
+function speak(text) {
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "es-ES";
+  u.rate = 0.9;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+function nextQuestion() {
+  const qBox = document.getElementById("question");
+  const jpBox = document.getElementById("jp");
+  const jpBtn = document.getElementById("jpBtn");
+  const nextBtn = document.getElementById("nextBtn");
+
+  jpBox.style.display = "none";
+  jpBtn.style.display = "block";
+  nextBtn.style.display = "none";
+
+  if (questions.length === 0) {
+    qBox.textContent = "✅ すべての質問が終了しました。";
+    speak("Todas las preguntas han terminado.");
+    jpBtn.style.display = "none";
+    return;
+  }
+
+  const i = Math.floor(Math.random() * questions.length);
+  current = questions.splice(i, 1)[0];
+
+  qBox.textContent = current[0];
+  speak(current[0]);
+}
+
+function showJP() {
+  document.getElementById("jp").textContent = current[1];
+  document.getElementById("jp").style.display = "block";
+  document.getElementById("jpBtn").style.display = "none";
+  document.getElementById("nextBtn").style.display = "block";
+}
+</script>
+
+</body>
+</html>
